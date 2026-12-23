@@ -1,6 +1,6 @@
 {
   "name": "@aarivbuildz/hookverify",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Zero-dependency webhook signature verification with constant-time checks, replay protection, and pluggable provider adapters",
   "repository": {
     "type": "git",
@@ -59,6 +59,7 @@
     "cjs",
     "types",
     "README.md",
+    "CHANGELOG.md",
     "SECURITY.md",
     "CONTRIBUTING.md",
     "GOOD_FIRST_ISSUES.md",

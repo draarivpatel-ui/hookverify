@@ -44,3 +44,8 @@ test('package: README imports use the name that is published', () => {
   assert.ok(names.length > 0);
   for (const name of names) assert.ok(name.startsWith('node:') || name === pkg.name || name.startsWith(`${pkg.name}/`), name);
 });
+
+test('package: version, lockfile and changelog agree', () => {
+  assert.equal(JSON.parse(read('package-lock.json')).version, pkg.version);
+  assert.match(read('CHANGELOG.md'), new RegExp(`^## ${pkg.version.replaceAll('.', '\\.')}\\b`, 'm'));
+});

@@ -1,10 +1,8 @@
 # hookverify
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/draarivpatel-ui/hookverify/badge)](https://scorecard.dev/viewer/?uri=github.com/draarivpatel-ui/hookverify)
+hookverify checks that a webhook really came from GitHub, Stripe, Slack, Shopify, Linear, Discord or a Standard Webhooks sender such as Svix. You give it the secret, the headers and the raw body, and it throws when the signature is wrong, the timestamp is too old or, with a replay store, the delivery was already seen.
 
-Zero-dependency webhook signature verification for Node.js. One small engine, seven verified providers, constant-time comparisons, replay-window enforcement, and an open adapter registry.
-
-**Tests: 275 passing** (verified with `npm test` on Node 26, also compatible with Node 18+).
+It runs on Node.js 18 or newer and has no dependencies. `npm test` runs 290 tests.
 
 ## Why
 
@@ -98,6 +96,8 @@ const result = await verifyAsync('stripe', rawBody, headers, {
 });
 ```
 
+A Standard Webhooks sender repeats a failed delivery with the same id, and the store refuses the repeat. That also happens when your own code failed after `verify` succeeded, so save the delivery before you do work that can fail, or leave out the store and deduplicate on the id yourself.
+
 ## Key rotation
 
 Pass an ordered list. The result tells you which secret matched, so you can retire old keys safely:
@@ -108,6 +108,8 @@ const result = verify('github', rawBody, headers, {
 });
 console.log(result.secretIndex); // 0 or 1
 ```
+
+`createVerifier(defaults)` returns a verifier with stored options. A `secret` or `secrets` given for one call replaces the stored secrets for that call, and an option left `undefined` keeps its default.
 
 ## Custom providers
 
@@ -159,7 +161,7 @@ try {
 }
 ```
 
-Use `isValid(provider, body, headers, options)` when you only need a boolean.
+Use `isValid(provider, body, headers, options)` when you only need a boolean. It also returns `false` for a setup mistake, such as an empty secret, so use `verify` while you set things up.
 
 ## Threat model
 
