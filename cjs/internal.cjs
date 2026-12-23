@@ -320,23 +320,26 @@ class MemoryReplayStore {
     return nowMs;
   }
 
-  checkAndRecord(key, nowMs) {
+  // expiresAtMs is the last moment the signed timestamp is still accepted. The
+  // key is kept at least that long, even when ttlSeconds is shorter.
+  checkAndRecord(key, nowMs, expiresAtMs) {
     if (typeof key !== 'string' || key.length === 0) {
       fail('INVALID_ARGUMENT', 'Replay key must be a non-empty string');
     }
     const now = this._now(nowMs);
+    const keepUntil = typeof expiresAtMs === 'number' && Number.isFinite(expiresAtMs) ? expiresAtMs + 1 : 0;
     const existing = this._entries.get(key);
     if (existing !== undefined) {
       if (existing > now) {
         // Refresh recency so bounded eviction is a true LRU.
         this._entries.delete(key);
-        this._entries.set(key, existing);
+        this._entries.set(key, Math.max(existing, keepUntil));
         return false;
       }
       this._entries.delete(key);
     }
     this._evict(now);
-    this._entries.set(key, now + this.ttlSeconds * 1000);
+    this._entries.set(key, Math.max(now + this.ttlSeconds * 1000, keepUntil));
     return true;
   }
 
@@ -769,7 +772,7 @@ function finish(provider, ctx, result, replayStore, asyncMode) {
   if (ctx.options.replayStore === undefined) return complete();
 
   if (!replayStore || typeof replayStore.checkAndRecord !== 'function') {
-    fail('INVALID_ARGUMENT', 'replayStore must implement checkAndRecord(key, nowMs)');
+    fail('INVALID_ARGUMENT', 'replayStore must implement checkAndRecord(key, nowMs, expiresAtMs)');
   }
   const check = replayStore.checkAndRecord;
   // Refuse an async store before calling it: the synchronous entry point
@@ -779,13 +782,15 @@ function finish(provider, ctx, result, replayStore, asyncMode) {
     fail('INVALID_ARGUMENT', 'This replay store is asynchronous; use verifyAsync instead');
   }
 
+  const expiresAtMs = result.timestampMs === undefined || result.timestampMs === null
+    ? undefined : result.timestampMs + ctx.toleranceSeconds * 1000;
   const uniqueKeys = [...new Set(keys)];
   let index = 0;
   const recordNext = () => {
     while (index < uniqueKeys.length) {
       const key = uniqueKeys[index];
       index += 1;
-      const seen = check.call(replayStore, key, ctx.nowMs);
+      const seen = check.call(replayStore, key, ctx.nowMs, expiresAtMs);
       if (isThenable(seen)) {
         if (!asyncMode) {
           discardRejection(seen);

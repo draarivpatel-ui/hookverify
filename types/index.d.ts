@@ -45,7 +45,11 @@ export type Milliseconds = number;
 
 /** A synchronous or asynchronous replay store. Keys are opaque provider-scoped strings. */
 export interface ReplayStore {
-  checkAndRecord(key: string, nowMs: Milliseconds): boolean | Promise<boolean>;
+  /**
+   * expiresAtMs is the last moment the signed timestamp is still accepted. Keep
+   * the key at least that long. It is undefined for providers without a timestamp.
+   */
+  checkAndRecord(key: string, nowMs: Milliseconds, expiresAtMs?: Milliseconds): boolean | Promise<boolean>;
   has?(key: string, nowMs?: Milliseconds): boolean;
   prune?(nowMs?: Milliseconds): number;
   clear?(): void;
@@ -146,7 +150,7 @@ export declare class MemoryReplayStore implements ReplayStore {
   readonly maxEntries: number;
   readonly ttlSeconds: number;
   readonly size: number;
-  checkAndRecord(key: string, nowMs?: Milliseconds): boolean;
+  checkAndRecord(key: string, nowMs?: Milliseconds, expiresAtMs?: Milliseconds): boolean;
   has(key: string, nowMs?: Milliseconds): boolean;
   prune(nowMs?: Milliseconds): number;
   clear(): void;

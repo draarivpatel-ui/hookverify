@@ -85,7 +85,9 @@ verify('github', rawBody, headers, {
 
 `MemoryReplayStore` is a bounded LRU with TTL. It evicts the least recently used entry once `maxEntries` is reached, so a flood of unique delivery ids cannot grow memory without limit.
 
-For multi-process deployments, pass any object with `checkAndRecord(key, nowMs)` returning a boolean or a promise of one. Use `verifyAsync` for asynchronous stores:
+A delivery with a signed timestamp is remembered for as long as that timestamp is accepted, even when `ttlSeconds` is shorter. GitHub, Shopify and Linear send no timestamp, so for them only `ttlSeconds` counts: with the default, the same delivery is accepted again after 10 minutes.
+
+For multi-process deployments, pass any object with `checkAndRecord(key, nowMs, expiresAtMs)` returning a boolean, or a promise of one: `true` for a new key, `false` for a key it already holds. `expiresAtMs` is the last moment the delivery would still be accepted, so keep the key at least that long. It is `undefined` for providers without a timestamp. Use `verifyAsync` for asynchronous stores:
 
 ```js
 const result = await verifyAsync('stripe', rawBody, headers, {
