@@ -87,7 +87,7 @@ test('replay store rejects a repeated delivery key but accepts a new one', () =>
   assert.equal(verify('github', 'other', githubHeaders('other'), opts({ replayStore: store })).valid, true);
 });
 
-test('replay store keys are provider scoped and secret index aware', () => {
+test('replay store keys are provider scoped and survive a rotated secret order', () => {
   const store = new MemoryReplayStore();
   const body = 'same-body';
   const linearHeaders = { 'linear-signature': hexHmac(SECRET, body) };
@@ -96,8 +96,7 @@ test('replay store keys are provider scoped and secret index aware', () => {
   assert.notEqual(githubResult.replayKey, linearResult.replayKey);
   expectCode(() => verify('github', body, githubHeaders(body), opts({ replayStore: store, secrets: [SECRET, 'other'] })), 'REPLAYED_DELIVERY');
   expectCode(() => verify('linear', body, linearHeaders, opts({ replayStore: store })), 'REPLAYED_DELIVERY');
-  const rotatedResult = verify('github', body, githubHeaders(body), opts({ replayStore: store, secrets: ['other', SECRET] }));
-  assert.notEqual(githubResult.replayKey, rotatedResult.replayKey);
+  expectCode(() => verify('github', body, githubHeaders(body), opts({ replayStore: store, secrets: ['other', SECRET] })), 'REPLAYED_DELIVERY');
 });
 
 test('standard-webhooks replay uses delivery id and ignores signature rotation', () => {

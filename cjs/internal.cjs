@@ -701,8 +701,10 @@ function isSignatureValue(value) {
   return Buffer.isBuffer(value) || value instanceof Uint8Array || typeof value === 'string';
 }
 
-function replayKeyFor(provider, secretIndex, material) {
-  return deliveryKey(provider.name, signatureKey(provider.name, secretIndex, material));
+// The position of a secret changes during rotation, so it is not part of the
+// key. Zero keeps the keys that earlier versions stored for the first secret.
+function replayKeyFor(provider, material) {
+  return deliveryKey(provider.name, signatureKey(provider.name, 0, material));
 }
 
 function finish(provider, ctx, result, replayStore, asyncMode) {
@@ -737,13 +739,12 @@ function finish(provider, ctx, result, replayStore, asyncMode) {
           !isSignatureValue(entry.signature) || entry.signature.length === 0) {
           fail('PROVIDER_ERROR', `${provider.name} verify() returned an invalid matched signature entry`);
         }
-        keys.push(replayKeyFor(provider, entry.secretIndex, entry.signature));
+        keys.push(replayKeyFor(provider, entry.signature));
       }
     }
     // An empty signature would collapse every delivery to one replay key.
     const material = signature !== undefined && signature !== null && signature.length > 0 ? signature : ctx.body;
-    const secretIndex = result.secretIndex === undefined || result.secretIndex === null ? 0 : result.secretIndex;
-    replayKey = replayKeyFor(provider, secretIndex, material);
+    replayKey = replayKeyFor(provider, material);
   }
   if (typeof replayKey !== 'string' || replayKey.length === 0) {
     fail('INVALID_ARGUMENT', 'Replay key must be a non-empty string');
