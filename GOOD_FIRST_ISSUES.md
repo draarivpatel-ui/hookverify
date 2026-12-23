@@ -28,11 +28,11 @@ Header `Paddle-Signature`, format `ts=<seconds>;h1=<hex>`. The signed payload is
 
 ## 3. Clerk
 
-Headers `svix-id`, `svix-timestamp`, `svix-signature`. The scheme is Standard Webhooks with different header names and a `whsec_` secret. Reuse the engine's Standard Webhooks logic with a thin header-name adapter. Report `replayKey` from `webhook-id` so delivery deduplication uses the provider's id.
+Headers `svix-id`, `svix-timestamp`, `svix-signature` with a `whsec_` secret. The `svix` provider already reads these. Register `clerk` as another alias of it, like `svix` itself, with a test vector and a README row.
 
 ## 4. Resend
 
-Header `svix-signature` with `svix-id` and `svix-timestamp`. Same family as Clerk. Factor the shared payload construction into a helper if three or more adapters duplicate it, but keep each adapter file small.
+Header `svix-signature` with `svix-id` and `svix-timestamp`. Same family as Clerk: register `resend` as an alias of the `svix` provider, with a test vector and a README row.
 
 ## 5. Vercel
 

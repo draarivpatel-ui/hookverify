@@ -538,24 +538,29 @@ const standardWebhooks = defineProvider({
   description: 'Standard Webhooks / Svix with whsec_ secrets and multi v1 signatures',
   requiredHeaders: ['webhook-id', 'webhook-timestamp', 'webhook-signature'],
   verify(ctx) {
-    const messageId = getHeader(ctx, 'webhook-id');
-    const timestamp = getHeader(ctx, 'webhook-timestamp');
-    const header = getHeader(ctx, 'webhook-signature');
+    // Svix sends svix-* names by default, Standard Webhooks sends webhook-*.
+    // One set is read as a whole, so values from the two are never mixed.
+    const sent = (start) => ['id', 'timestamp', 'signature']
+      .some((part) => (ctx.headers.get(start + part) || []).some((value) => value !== null));
+    const prefix = !sent('webhook-') && sent('svix-') ? 'svix-' : 'webhook-';
+    const messageId = getHeader(ctx, `${prefix}id`);
+    const timestamp = getHeader(ctx, `${prefix}timestamp`);
+    const header = getHeader(ctx, `${prefix}signature`);
     if (!/^[A-Za-z0-9_-]{1,200}$/.test(messageId)) {
-      fail('INVALID_HEADER', 'webhook-id contains unsupported characters');
+      fail('INVALID_HEADER', `${prefix}id contains unsupported characters`);
     }
     if (header.trim() !== header || /\s{2,}/.test(header)) {
-      fail('INVALID_HEADER', 'webhook-signature has invalid whitespace');
+      fail('INVALID_HEADER', `${prefix}signature has invalid whitespace`);
     }
     const signatures = [];
     for (const token of header.split(' ')) {
-      if (!token.startsWith('v1,')) fail('INVALID_HEADER', 'webhook-signature entries must use v1');
+      if (!token.startsWith('v1,')) fail('INVALID_HEADER', `${prefix}signature entries must use v1`);
       if (signatures.length >= MAX_SIGNATURE_CANDIDATES) {
         fail('INVALID_SIGNATURE', `Too many signature candidates (limit ${MAX_SIGNATURE_CANDIDATES})`);
       }
       signatures.push(decodeBase64(token.slice(3), 'Standard Webhooks signature'));
     }
-    if (signatures.length === 0) fail('INVALID_HEADER', 'webhook-signature is empty');
+    if (signatures.length === 0) fail('INVALID_HEADER', `${prefix}signature is empty`);
     const keys = ctx.secrets.map((secret) => {
       if (typeof secret !== 'string' || !secret.startsWith('whsec_')) {
         fail('INVALID_SECRET', 'Standard Webhooks secrets must be strings beginning with whsec_');

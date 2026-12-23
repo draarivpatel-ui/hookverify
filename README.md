@@ -57,7 +57,7 @@ Strict TypeScript definitions ship with the package. No `@types/*` install neede
 | `slack` | `X-Slack-Signature`, `X-Slack-Request-Timestamp` | shared string | dedicated header |
 | `shopify` | `X-Shopify-Hmac-Sha256` | shared string (base64 HMAC) | none |
 | `linear` | `Linear-Signature` | shared string | none |
-| `standard-webhooks` (alias `svix`) | `webhook-id`, `webhook-timestamp`, `webhook-signature` | `whsec_<base64>` | dedicated header |
+| `standard-webhooks` (alias `svix`) | `webhook-id`, `webhook-timestamp`, `webhook-signature`, or the same three with `svix-` | `whsec_<base64>` | dedicated header |
 | `discord` | `X-Signature-Ed25519`, `X-Signature-Timestamp` | Ed25519 public key (hex) | dedicated header |
 
 Every adapter can also be imported directly:
