@@ -46,7 +46,7 @@ CommonJS works identically:
 const { verify } = require('@aarivbuildz/hookverify');
 ```
 
-Strict TypeScript definitions ship with the package. No `@types/*` install needed.
+Strict TypeScript definitions ship with the package. They use Node's `Buffer` type, so a TypeScript project also needs `@types/node`.
 
 ## Built-in providers
 
@@ -63,8 +63,10 @@ Strict TypeScript definitions ship with the package. No `@types/*` install neede
 Every adapter can also be imported directly:
 
 ```js
-import github from 'hookverify/providers/github';
+import github from '@aarivbuildz/hookverify/providers/github';
 ```
+
+In CommonJS, `const { github } = require('@aarivbuildz/hookverify/providers/github')` does the same.
 
 ## Replay protection
 

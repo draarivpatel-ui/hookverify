@@ -15,7 +15,7 @@ Every adapter PR must include:
 5. A malformed-signature case expecting `INVALID_SIGNATURE` or `INVALID_HEADER`, matching the engine's conventions.
 6. A rotation case using two secrets when the provider signs with a shared secret.
 7. A timestamp case in both directions when the scheme includes a timestamp.
-8. An entry in the README provider table and a one-line re-export under `src/providers/`.
+8. An entry in the README provider table and re-exports under `src/providers/` and `cjs/providers/`, with types under `types/providers/`.
 9. Updated `types/index.d.ts` exports.
 
 ## 1. Twilio

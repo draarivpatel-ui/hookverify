@@ -27,7 +27,8 @@ The test runner is Node's built-in `node --test`. Node 18 or newer is required.
 - `src/providers/*.mjs` one-line adapter re-exports.
 - `cjs/internal.cjs` the single verification engine used by both module systems.
 - `cjs/index.cjs` public CommonJS entry point.
-- `types/index.d.ts` hand-written strict definitions.
+- `cjs/providers/*.cjs` the same re-exports for CommonJS.
+- `types/index.d.ts` hand-written strict definitions. `types/index.d.cts` is the same file without the default export, for `require`.
 - `tests/*.test.mjs` deterministic security tests.
 - `GOOD_FIRST_ISSUES.md` curated adapter contributions.
 
@@ -38,7 +39,7 @@ Why one engine? If ESM and CommonJS had separate implementations, they could dri
 1. Read the provider's official signature verification documentation and note the exact byte layout of the signed payload.
 2. Implement `verify(ctx)` using `defineProvider`. Always use `ctx.helpers.getHeader` and `ctx.helpers.verifyHmac` or `verifyHmacWithSecrets`. Never compare strings with `===`.
 3. Register the provider in the engine and export it from `src/index.mjs`, `cjs/index.cjs`, and `types/index.d.ts`.
-4. Add a one-line re-export under `src/providers/`.
+4. Add a re-export under `src/providers/` and `cjs/providers/`, with types under `types/providers/`.
 5. Add tests covering: a valid vector, a tampered body, a wrong secret, a missing header, a malformed signature, rotation, and (if the scheme has a timestamp) both skew directions.
 6. Add the provider to the README table.
 

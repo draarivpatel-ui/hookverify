@@ -33,13 +33,24 @@
   "types": "./types/index.d.ts",
   "exports": {
     ".": {
-      "types": "./types/index.d.ts",
-      "import": "./src/index.mjs",
-      "require": "./cjs/index.cjs"
+      "import": {
+        "types": "./types/index.d.ts",
+        "default": "./src/index.mjs"
+      },
+      "require": {
+        "types": "./types/index.d.cts",
+        "default": "./cjs/index.cjs"
+      }
     },
     "./providers/*": {
-      "types": "./types/index.d.ts",
-      "import": "./src/providers/*.mjs"
+      "import": {
+        "types": "./types/providers/*.d.ts",
+        "default": "./src/providers/*.mjs"
+      },
+      "require": {
+        "types": "./types/providers/*.d.cts",
+        "default": "./cjs/providers/*.cjs"
+      }
     },
     "./package.json": "./package.json"
   },
