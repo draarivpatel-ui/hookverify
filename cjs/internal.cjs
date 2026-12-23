@@ -874,7 +874,15 @@ function createVerifier(defaults = {}) {
     if (typeof overrides !== 'object' || Array.isArray(overrides)) {
       fail('INVALID_ARGUMENT', 'createVerifier overrides must be an options object');
     }
-    return { ...defaults, ...overrides };
+    // An override left undefined keeps the default. A secret given for one call
+    // replaces the default secrets, whichever of the two names was used.
+    const given = Object.fromEntries(Object.entries(overrides).filter(([, value]) => value !== undefined));
+    const base = { ...defaults };
+    if ('secret' in given || 'secrets' in given) {
+      delete base.secret;
+      delete base.secrets;
+    }
+    return { ...base, ...given };
   };
   return Object.freeze({
     verify(provider, body, headers, overrides) {
