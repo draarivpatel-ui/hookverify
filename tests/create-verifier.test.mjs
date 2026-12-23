@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createVerifier, MemoryReplayStore } from '../src/index.mjs';
-import { SECRET, FIXED_NOW, clock, hexHmac } from './helpers.mjs';
+import { SECRET, FIXED_NOW, clock, ed25519Fixture, hexHmac } from './helpers.mjs';
 
 const github = (key) => ({ 'x-hub-signature-256': `sha256=${hexHmac(key, 'body')}` });
 const attempt = (run) => { try { run(); return 'ok'; } catch (error) { return error.code; } };
@@ -13,6 +13,13 @@ test('createVerifier: a secret for one call replaces the default secrets', () =>
       assert.deepEqual([send(defaults, 'shared', override), send(defaults, 'tenant', override)], ['SIGNATURE_MISMATCH', 'ok']);
     }
     assert.equal(send(defaults, 'shared'), 'ok');
+  }
+  const [a, b] = [ed25519Fixture(), ed25519Fixture()];
+  const discord = (signer, override) => attempt(() => createVerifier({ publicKey: a.publicKeyHex, now: clock() })
+    .verify('discord', 'body', { 'x-signature-ed25519': signer.signPayload('body'), 'x-signature-timestamp': '1700000000' }, override));
+  assert.deepEqual([discord(a), discord(b)], ['ok', 'SIGNATURE_MISMATCH']);
+  for (const override of [{ secret: b.publicKeyHex }, { secrets: [b.publicKeyHex] }, { publicKey: b.publicKeyHex }]) {
+    assert.deepEqual([discord(a, override), discord(b, override)], ['SIGNATURE_MISMATCH', 'ok']);
   }
 });
 

@@ -880,12 +880,13 @@ function createVerifier(defaults = {}) {
       fail('INVALID_ARGUMENT', 'createVerifier overrides must be an options object');
     }
     // An override left undefined keeps the default. A secret given for one call
-    // replaces the default secrets, whichever of the two names was used.
+    // replaces the default secrets, whichever name was used for them.
     const given = Object.fromEntries(Object.entries(overrides).filter(([, value]) => value !== undefined));
     const base = { ...defaults };
     if ('secret' in given || 'secrets' in given) {
       delete base.secret;
       delete base.secrets;
+      delete base.publicKey;
     }
     return { ...base, ...given };
   };

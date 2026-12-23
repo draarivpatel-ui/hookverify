@@ -109,7 +109,7 @@ const result = verify('github', rawBody, headers, {
 console.log(result.secretIndex); // 0 or 1
 ```
 
-`createVerifier(defaults)` returns a verifier with stored options. A `secret` or `secrets` given for one call replaces the stored secrets for that call, and an option left `undefined` keeps its default.
+`createVerifier(defaults)` returns a verifier with stored options. A `secret` or `secrets` given for one call replaces the stored secrets, and a stored `publicKey`, for that call, and an option left `undefined` keeps its default.
 
 ## Custom providers
 
