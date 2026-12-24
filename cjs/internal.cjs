@@ -879,13 +879,17 @@ function createVerifier(defaults = {}) {
     if (typeof overrides !== 'object' || Array.isArray(overrides)) {
       fail('INVALID_ARGUMENT', 'createVerifier overrides must be an options object');
     }
-    // An override left undefined keeps the default. A secret given for one call
-    // replaces the default secrets, whichever name was used for them.
+    // An override left undefined keeps the default, except for secret, secrets
+    // and publicKey. Naming one of those for a call replaces the stored one even
+    // when the value is undefined, so a failed lookup never falls back to it.
     const given = Object.fromEntries(Object.entries(overrides).filter(([, value]) => value !== undefined));
+    const named = (key) => Object.prototype.propertyIsEnumerable.call(overrides, key);
     const base = { ...defaults };
-    if ('secret' in given || 'secrets' in given) {
+    if (named('secret') || named('secrets')) {
       delete base.secret;
       delete base.secrets;
+      delete base.publicKey;
+    } else if (named('publicKey')) {
       delete base.publicKey;
     }
     return { ...base, ...given };

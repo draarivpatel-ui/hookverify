@@ -30,5 +30,6 @@ test('createVerifier: an undefined override keeps the default', () => {
   const send = (time, options) => attempt(() => verifier.verify('stripe', 'body', stripe(time), options));
   assert.deepEqual([send(T, {}), send(T, { replayStore: undefined })], ['ok', 'REPLAYED_DELIVERY']);
   assert.equal(send(T - 100, { toleranceSeconds: undefined }), 'TIMESTAMP_OUT_OF_TOLERANCE');
-  assert.equal(send(T - 1, { secret: undefined, secrets: undefined }), 'ok');
+  assert.equal(send(T - 1, { secret: undefined, secrets: undefined }), 'INVALID_SECRET');
+  assert.equal(send(T - 2, { secret: undefined }), 'INVALID_SECRET');
 });
