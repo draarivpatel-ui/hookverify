@@ -1,5 +1,7 @@
 # hookverify
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/draarivpatel-ui/hookverify/badge)](https://scorecard.dev/viewer/?uri=github.com/draarivpatel-ui/hookverify)
+
 hookverify checks that a webhook really came from GitHub, Stripe, Slack, Shopify, Linear, Discord or a Standard Webhooks sender such as Svix. You give it the secret, the headers and the raw body, and it throws when the signature is wrong, the timestamp is too old or, with a replay store, the delivery was already seen.
 
 It runs on Node.js 18 or newer and has no dependencies. `npm test` runs 290 tests.
